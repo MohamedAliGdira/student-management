@@ -46,7 +46,6 @@ pipeline {
             steps {
                 withSonarQubeEnv('sonarqube') {
                     sh '''
-                        echo "Java version used for SonarQube:"
                         java -version
 
                         mvn -B sonar:sonar \
@@ -61,6 +60,54 @@ pipeline {
             steps {
                 timeout(time: 5, unit: 'MINUTES') {
                     waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
+        stage('Deploy to Nexus') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'nexus-credentials',
+                    usernameVariable: 'NEXUS_USER',
+                    passwordVariable: 'NEXUS_PASS'
+                )]) {
+                    sh '''
+                        set +x
+
+                        cat > settings-jenkins.xml <<'SETTINGS'
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
+    <servers>
+        <server>
+            <id>nexus-releases</id>
+            <username>${env.NEXUS_USER}</username>
+            <password>${env.NEXUS_PASS}</password>
+        </server>
+        <server>
+            <id>nexus-snapshots</id>
+            <username>${env.NEXUS_USER}</username>
+            <password>${env.NEXUS_PASS}</password>
+        </server>
+    </servers>
+    <mirrors>
+        <mirror>
+            <id>nexus-public</id>
+            <mirrorOf>*</mirrorOf>
+            <url>http://localhost:8081/repository/maven-public/</url>
+        </mirror>
+    </mirrors>
+</settings>
+SETTINGS
+
+                        chmod 600 settings-jenkins.xml
+
+                        mvn -B deploy -DskipTests \
+                            -s settings-jenkins.xml
+                    '''
+                }
+            }
+            post {
+                always {
+                    sh 'rm -f settings-jenkins.xml'
                 }
             }
         }
@@ -97,11 +144,12 @@ pipeline {
     post {
         always {
             sh 'docker logout || true'
+            sh 'rm -f settings-jenkins.xml'
         }
 
         success {
             archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
-            echo "Pipeline succeeded: image ${IMAGE_NAME}:${IMAGE_TAG} pushed and jar archived."
+            echo "Pipeline succeeded: Docker image ${IMAGE_NAME}:${IMAGE_TAG} pushed and Maven artifact deployed to Nexus."
         }
 
         failure {
