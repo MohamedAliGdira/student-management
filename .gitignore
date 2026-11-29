@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Local Maven credentials and generated settings
+settings-*.xml
+
+# Local backups
+*.backup

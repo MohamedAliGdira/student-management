@@ -139,6 +139,26 @@ SETTINGS
                 }
             }
         }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                sh '''
+                    export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+
+                    echo "Deploying image: ${IMAGE_NAME}:${IMAGE_TAG}"
+
+                    kubectl set image deployment/student-management \
+                        student-management=${IMAGE_NAME}:${IMAGE_TAG} \
+                        -n student-management
+
+                    kubectl rollout status deployment/student-management \
+                        -n student-management \
+                        --timeout=180s
+
+                    kubectl get pods -n student-management
+                '''
+            }
+        }
     }
 
     post {
