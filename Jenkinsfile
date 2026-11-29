@@ -74,18 +74,18 @@ pipeline {
                     sh '''
                         set +x
 
-                        cat > settings-jenkins.xml <<'SETTINGS'
+                        cat > settings-jenkins.xml <<SETTINGS
 <settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
     <servers>
         <server>
             <id>nexus-releases</id>
-            <username>${env.NEXUS_USER}</username>
-            <password>${env.NEXUS_PASS}</password>
+            <username>${NEXUS_USER}</username>
+            <password>${NEXUS_PASS}</password>
         </server>
         <server>
             <id>nexus-snapshots</id>
-            <username>${env.NEXUS_USER}</username>
-            <password>${env.NEXUS_PASS}</password>
+            <username>${NEXUS_USER}</username>
+            <password>${NEXUS_PASS}</password>
         </server>
     </servers>
     <mirrors>
