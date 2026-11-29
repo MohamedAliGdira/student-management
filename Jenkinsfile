@@ -40,9 +40,15 @@ pipeline {
         }
 
         stage('Analyse SonarQube') {
+            tools {
+                jdk 'JDK21'
+            }
             steps {
                 withSonarQubeEnv('sonarqube') {
                     sh '''
+                        echo "Java version used for SonarQube:"
+                        java -version
+
                         mvn -B sonar:sonar \
                             -Dsonar.projectKey=student-management-main \
                             -Dsonar.projectName=student-management-main
