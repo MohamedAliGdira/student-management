@@ -147,6 +147,8 @@ SETTINGS
 
                     echo "Deploying image: ${IMAGE_NAME}:${IMAGE_TAG}"
 
+                    kubectl apply -f k8s/app.yaml
+
                     kubectl set image deployment/student-management \
                         student-management=${IMAGE_NAME}:${IMAGE_TAG} \
                         -n student-management

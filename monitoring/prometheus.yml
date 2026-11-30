@@ -1,0 +1,29 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - "alert.rules.yml"
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: "node-exporter"
+    static_configs:
+      - targets: ["localhost:9100"]
+        labels:
+          machine: "vm-devops"
+
+  - job_name: "jenkins"
+    metrics_path: "/prometheus/"
+    static_configs:
+      - targets: ["localhost:8080"]
+
+  - job_name: "student-app"
+    metrics_path: "/student/actuator/prometheus"
+    static_configs:
+      - targets: ["192.168.33.10:30089"]
+        labels:
+          env: "k3s"

@@ -1,0 +1,104 @@
+{
+  "id": null,
+  "uid": "student-management",
+  "title": "student-management — supervision",
+  "tags": ["DevOps", "Kubernetes", "Prometheus"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Application - disponibilité",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "up{job=\"student-app\"}", "refId": "A"}]
+    },
+    {
+      "id": 2,
+      "title": "Jenkins - disponibilité",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "up{job=\"jenkins\"}", "refId": "A"}]
+    },
+    {
+      "id": 3,
+      "title": "Étudiants créés",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum(students_created_total{job=\"student-app\"})", "refId": "A"}]
+    },
+    {
+      "id": 4,
+      "title": "Instances de l'application",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "count(up{job=\"student-app\"} == 1)", "refId": "A"}]
+    },
+    {
+      "id": 5,
+      "title": "Requêtes HTTP par seconde",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum by (uri) (rate(http_server_requests_seconds_count{job=\"student-app\"}[5m]))", "legendFormat": "{{uri}}", "refId": "A"}]
+    },
+    {
+      "id": 6,
+      "title": "Latence HTTP moyenne (secondes)",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum(rate(http_server_requests_seconds_sum{job=\"student-app\"}[5m])) / sum(rate(http_server_requests_seconds_count{job=\"student-app\"}[5m]))", "refId": "A"}]
+    },
+    {
+      "id": 7,
+      "title": "Erreurs HTTP 5xx par seconde",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "sum(rate(http_server_requests_seconds_count{job=\"student-app\",status=~\"5..\"}[5m]))", "refId": "A"}]
+    },
+    {
+      "id": 8,
+      "title": "Utilisation du heap JVM",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "jvm_memory_used_bytes{job=\"student-app\",area=\"heap\"} / jvm_memory_max_bytes{job=\"student-app\",area=\"heap\"} * 100", "refId": "A"}]
+    },
+    {
+      "id": 9,
+      "title": "CPU de la VM (%)",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "(1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m]))) * 100", "refId": "A"}]
+    },
+    {
+      "id": 10,
+      "title": "Durée du dernier build Jenkins",
+      "type": "stat",
+      "gridPos": {"h": 8, "w": 6, "x": 12, "y": 20},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "default_jenkins_builds_last_build_duration_milliseconds", "refId": "A"}]
+    },
+    {
+      "id": 11,
+      "title": "Résultat du dernier build Jenkins",
+      "type": "stat",
+      "gridPos": {"h": 8, "w": 6, "x": 18, "y": 20},
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "targets": [{"expr": "default_jenkins_builds_last_build_result_ordinal", "refId": "A"}]
+    }
+  ]
+}
