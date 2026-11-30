@@ -34,7 +34,7 @@
       "type": "stat",
       "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
       "datasource": {"type": "prometheus", "uid": "prometheus"},
-      "targets": [{"expr": "sum(students_created_total{job=\"student-app\"})", "refId": "A"}]
+      "targets": [{"expr": "sum(students_total{job=\"student-app\"})", "refId": "A"}]
     },
     {
       "id": 4,
