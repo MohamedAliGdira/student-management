@@ -1,0 +1,2 @@
+# .trivyignore — exceptions Trivy, une par ligne, TOUJOURS justifiées et datées.
+# Format : identifiant (CVE-… ou règle de configuration) ; les commentaires commencent par #.

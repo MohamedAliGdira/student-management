@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Exceptions OWASP Dependency-Check :
+  chaque règle cible un package et un CVE précis, documente sa justification
+  et possède une date d'expiration. Réexaminer avant échéance.
+-->
+<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+
+    <suppress until="2027-03-31Z">
+        <notes>Faux positif : le CPE de faible confiance associe CVE-2025-7962 à Angus Mail. Le composant analysé est angus-activation (registres Jakarta Activation), distinct du composant SMTP/Mail concerné. Réexaminer avant expiration.</notes>
+        <packageUrl>pkg:maven/org.eclipse.angus/angus-activation@2.0.3</packageUrl>
+        <cve>CVE-2025-7962</cve>
+    </suppress>
+
+    <suppress until="2027-03-31Z">
+        <notes>Faux positif : CVE-2025-15104 concerne Nu Html Checker (validator.nu), pas Hibernate Validator 9.1.6.Final. Réexaminer avant expiration.</notes>
+        <packageUrl>pkg:maven/org.hibernate.validator/hibernate-validator@9.1.6.Final</packageUrl>
+        <cve>CVE-2025-15104</cve>
+    </suppress>
+
+    <suppress until="2027-03-31Z">
+        <notes>Faux positif : CVE-2026-42154 concerne le serveur Prometheus et son endpoint remote-read, pas la bibliothèque cliente Micrometer Registry Prometheus 1.18.0. Réexaminer avant expiration.</notes>
+        <packageUrl>pkg:maven/io.micrometer/micrometer-registry-prometheus@1.18.0</packageUrl>
+        <cve>CVE-2026-42154</cve>
+    </suppress>
+
+</suppressions>
