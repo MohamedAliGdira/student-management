@@ -1,0 +1,35 @@
+# .gitleaks.toml — règles de détection propres au projet student-management.
+# Les règles par défaut de gitleaks (clés AWS, tokens GitHub, clés privées…)
+# restent actives grâce à [extend].
+title = "student-management"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "spring-datasource-password"
+description = "Mot de passe de base de données dans un fichier de configuration Spring"
+regex = '''(?i)spring\.datasource\.password[ \t]*=[ \t]*\S+'''
+path = '''\.(properties|yml|yaml)$'''
+
+[[rules]]
+id = "env-password-yaml"
+description = "Variable *_PASSWORD en clair dans un fichier YAML (compose, Kubernetes)"
+regex = '''(?m)^[ \t]*-?[ \t]*[A-Za-z_]*PASSWORD[ \t]*:[ \t]*["']?[^\s"'${]+'''
+path = '''\.(yml|yaml)$'''
+
+[[rules]]
+id = "kubernetes-secret-stringdata"
+description = "Secret Kubernetes avec des valeurs en clair (stringData) versionné"
+regex = '''(?i)stringData:'''
+path = '''\.(yml|yaml)$'''
+
+[allowlist]
+description = "Faux positifs connus"
+paths = [
+  '''target/''',
+  '''\.gitleaks\.toml$''',
+]
+regexes = [
+  '''PASSWORD\s*:\s*\$\{''',          # valeur injectée depuis l'environnement : autorisé
+]

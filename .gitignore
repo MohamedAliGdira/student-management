@@ -37,3 +37,10 @@ settings-*.xml
 
 # Local backups
 *.backup
+monitoring/.env
+k8s/mysql-secret.yaml
+settings-vm.xml
+*.pem
+*.key
+gitleaks.json
+trivy-*.json

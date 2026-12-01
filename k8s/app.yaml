@@ -13,10 +13,24 @@ spec:
       labels:
         app: student-management
     spec:
+      securityContext:
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: student-management
           image: medaligdira/student-management:4
           imagePullPolicy: Always
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
           ports:
             - containerPort: 8089
           env:
@@ -34,6 +48,9 @@ spec:
                   key: MYSQL_PASSWORD
             - name: JAVA_TOOL_OPTIONS
               value: "-Xms128m -Xmx384m"
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
           resources:
             requests:
               memory: "256Mi"
@@ -61,6 +78,10 @@ spec:
               port: 8089
             periodSeconds: 20
             initialDelaySeconds: 30
+
+      volumes:
+        - name: tmp
+          emptyDir: {}
 
 ---
 apiVersion: v1
